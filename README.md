@@ -2,6 +2,12 @@
 
 经典街机《黄金矿工》的网页复刻版，纯前端实现（HTML5 Canvas + 原生 JS），无任何依赖，打开就能玩。
 
+**🎮 在线玩**：<https://lbq081.github.io/gold-miner/>
+
+<img src="qrcode.png" width="180" alt="扫码在手机上玩" />
+
+> 手机扫码即可打开；竖屏能玩，横屏更爽。如果所在网络打不开，可以直接下载仓库里的单文件版 `gold-miner.html`，用手机浏览器打开同样能玩（所有 CSS/JS 都已内联，零外部请求）。
+
 ![游戏截图](screenshot.png)
 
 ## 玩法
@@ -50,14 +56,25 @@ python -m http.server 8000
 
 然后访问 <http://localhost:8000>。
 
+想分享给别人 / 发到手机上，用单文件版：
+
+```bash
+node build-single.js   # 生成 gold-miner.html（内联全部 CSS 和 JS）
+```
+
+`gold-miner.html` 只有 70KB 左右，可以随便传到微信、网盘或任何静态托管。
+
 ## 文件结构
 
 ```
 .
-├── index.html      # 页面结构、HUD 与各种弹窗
-├── style.css       # 街机风格样式与响应式布局
-├── game.js         # 游戏主逻辑（状态机 / 物理 / 渲染）
-├── audio.js        # Web Audio 合成音效
+├── index.html        # 页面结构、HUD 与各种弹窗
+├── style.css         # 街机风格样式与响应式布局
+├── game.js           # 游戏主逻辑（状态机 / 物理 / 渲染）
+├── audio.js          # Web Audio 合成音效
+├── build-single.js   # 打包脚本：把上面三个文件内联成单文件
+├── gold-miner.html   # 单文件版（构建产物，可直接分发）
+├── qrcode.png        # 在线地址二维码
 └── screenshot.png
 ```
 
