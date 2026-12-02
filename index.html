@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>黄金矿工 · Gold Miner</title>
+  <meta name="description" content="经典黄金矿工复刻：摆动挂钩，抓取金块、钻石与神秘布袋，闯过一关又一关。纯 HTML5 Canvas 单页小游戏，支持键盘、鼠标与触屏。" />
+  <meta name="theme-color" content="#1c110a" />
+  <meta property="og:title" content="黄金矿工 · Gold Miner" />
+  <meta property="og:description" content="经典黄金矿工复刻：摆动挂钩，抓取金块、钻石与神秘布袋，闯过一关又一关。" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9B%8F%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div class="arcade-frame">
+      <!-- Top HUD Bar -->
+      <header class="hud-bar" aria-label="游戏状态栏">
+        <div class="hud-group">
+          <div class="hud-card">
+            <span class="hud-label">当前金币</span>
+            <span class="hud-value money" id="hud-money">$0</span>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">目标金额</span>
+            <span class="hud-value target" id="hud-target">$650</span>
+          </div>
+          <div class="hud-card hud-progress-card">
+            <div class="hud-progress-head">
+              <span class="hud-label">关卡 <strong id="hud-level">1</strong></span>
+              <span class="hud-percent" id="hud-percent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="hud-progress"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-group hud-right">
+          <div class="hud-card timer-card" id="timer-card">
+            <span class="hud-label">剩余时间</span>
+            <span class="hud-value timer" id="hud-timer">60</span>
+          </div>
+          <button class="hud-btn finish-btn hidden" id="btn-finish" title="提前结束本关 (Enter)" type="button">收工 ✓</button>
+          <button class="hud-btn dynamite-btn" id="btn-dynamite" title="使用炸药 (键盘 ↑ 或 W)" type="button">
+            <span class="btn-icon">🧨</span>
+            <span class="btn-text">炸药 <strong id="hud-dynamite">1</strong></span>
+          </button>
+          <button class="hud-btn icon-btn" id="btn-sound" title="开关音效" type="button" aria-label="开关音效">🔊</button>
+          <button class="hud-btn icon-btn" id="btn-pause" title="暂停 / 继续 (P)" type="button" aria-label="暂停或继续">⏸️</button>
+        </div>
+      </header>
+
+      <!-- Active Buffs Strip -->
+      <div class="buffs-strip" id="buffs-strip" aria-live="polite"></div>
+
+      <!-- Main Game Canvas Stage -->
+      <main class="stage-wrap">
+        <canvas id="game-canvas" width="960" height="600"></canvas>
+
+        <!-- Start Screen Overlay -->
+        <section class="overlay-panel" id="screen-start">
+          <div class="panel-card start-card">
+            <div class="badge-pill">经典街机复刻 · HTML5 Canvas</div>
+            <h1 class="game-title">⛏️ 黄金矿工</h1>
+            <p class="game-subtitle">把握摇摆时机，抓起深埋地底的金块、钻石与神秘宝藏！</p>
+
+            <div class="legend-grid">
+              <div class="legend-item"><span>🪙</span><div><strong>金块</strong><small>$50 ~ $500</small></div></div>
+              <div class="legend-item"><span>💎</span><div><strong>璀璨钻石</strong><small>轻巧高价 $600+</small></div></div>
+              <div class="legend-item"><span>🎒</span><div><strong>神秘布袋</strong><small>随机现金或神力</small></div></div>
+              <div class="legend-item"><span>🧨</span><div><strong>炸药/TNT</strong><small>炸碎挡路大石头</small></div></div>
+            </div>
+
+            <div class="controls-hint">
+              <span>操作：<strong>点击屏幕 / 空格 / ↓</strong> 出钩</span>
+              <span><strong>炸药按钮 / ↑ / W</strong> 炸掉拉回中的物品</span>
+            </div>
+
+            <div class="start-actions">
+              <button class="primary-btn" id="btn-start" type="button">开始挖矿</button>
+              <div class="best-score-chip">历史最高：<strong id="start-best">$0</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Shop Overlay -->
+        <section class="overlay-panel hidden" id="screen-shop">
+          <div class="panel-card shop-card">
+            <div class="shop-header">
+              <div>
+                <div class="badge-pill success" id="shop-cleared-badge">第 1 关通过！</div>
+                <h2>矿工杂货铺</h2>
+                <p>挑选下关增益道具，准备深入更富饶的矿层</p>
+              </div>
+              <div class="shop-wallet">
+                <span>可用金币</span>
+                <strong id="shop-money">$0</strong>
+              </div>
+            </div>
+
+            <div class="shop-grid" id="shop-items"></div>
+
+            <div class="shop-footer">
+              <span class="shop-tip" id="shop-tip">提示：点击商品即可购买，不需要也可直接进入下一关</span>
+              <button class="primary-btn" id="btn-next-level" type="button">进入第 2 关 →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pause Overlay -->
+        <section class="overlay-panel hidden" id="screen-pause">
+          <div class="panel-card compact-card">
+            <h2>⏸️ 游戏暂停</h2>
+            <p>矿车正在休息中，随时继续淘金。</p>
+            <div class="btn-row">
+              <button class="primary-btn" id="btn-resume" type="button">继续游戏</button>
+              <button class="secondary-btn" id="btn-restart-pause" type="button">重新开始</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Level Transition / Game Over Overlay -->
+        <section class="overlay-panel hidden" id="screen-gameover">
+          <div class="panel-card compact-card">
+            <div class="badge-pill danger" id="gameover-badge">时间到！</div>
+            <h2 id="gameover-title">未能达到目标金额</h2>
+            <div class="stats-summary">
+              <div class="stat-box"><span>最终关卡</span><strong id="go-level">1</strong></div>
+              <div class="stat-box"><span>本局金币</span><strong id="go-money">$0</strong></div>
+              <div class="stat-box"><span>历史最高</span><strong id="go-best">$0</strong></div>
+            </div>
+            <div class="btn-row">
+              <button class="primary-btn" id="btn-retry" type="button">再来一局</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Mobile / Quick Action Footer -->
+      <footer class="controls-bar">
+        <span>快捷键：<code>Space</code> / <code>↓</code> 出钩 · <code>↑</code> / <code>W</code> 炸药 · <code>P</code> 暂停</span>
+        <span id="status-hint">瞄准闪闪发光的金块与钻石吧！</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
